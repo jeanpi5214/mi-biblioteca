@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Biblioteca Personal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.5/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/epubjs/dist/epub.min.js"></script>
+</head>
+<body class="bg-gray-100 text-gray-800 antialiased p-6 md:p-12">
+
+    <header class="max-w-4xl mx-auto mb-12 text-center md:text-left">
+        <h1 class="text-4xl font-bold text-gray-900 mb-2">Mi Biblioteca</h1>
+        <p class="text-gray-600">Colección personal de libros y lecturas.</p>
+    </header>
+
+    <main class="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        
+        <article class="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow overflow-hidden border border-gray-100">
+            <div class="h-48 bg-gray-200 flex items-center justify-center text-gray-400">
+                <span>[Tu Portada Aquí]</span>
+            </div>
+            <div class="p-5">
+                <h2 class="text-lg font-bold text-gray-900 leading-tight mb-1">Mi Primer Libro</h2>
+                <p class="text-sm text-gray-500 mb-4">Autor del libro</p>
+                <button id="abrir-libro-1" class="w-full bg-black text-white py-2 rounded-lg text-sm font-medium hover:bg-gray-800 transition-colors">
+                    Leer libro
+                </button>
+            </div>
+        </article>
+
+    </main>
+
+    <div id="visor-libro" class="hidden fixed inset-0 bg-white z-50 p-4 md:p-8 flex flex-col">
+        <div class="flex justify-between items-center mb-4 max-w-4xl mx-auto w-full">
+            <h3 class="font-bold text-gray-700">Modo Lectura</h3>
+            <button id="cerrar-libro" class="bg-red-100 text-red-700 hover:bg-red-200 px-4 py-2 rounded text-sm font-bold transition-colors">
+                Cerrar Libro
+            </button>
+        </div>
+        
+        <div id="area-de-lectura" class="flex-grow border border-gray-300 rounded shadow-inner overflow-hidden max-w-4xl mx-auto w-full bg-[#fdfdfd]"></div>
+        
+        <div class="flex justify-between mt-4 max-w-4xl mx-auto w-full">
+            <button id="btn-anterior" class="bg-gray-100 hover:bg-gray-200 px-6 py-3 rounded font-bold transition-colors flex-1 mr-2 text-center">
+                ← Anterior
+            </button>
+            <button id="btn-siguiente" class="bg-gray-100 hover:bg-gray-200 px-6 py-3 rounded font-bold transition-colors flex-1 ml-2 text-center">
+                Siguiente →
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const visor = document.getElementById('visor-libro');
+        const btnCerrar = document.getElementById('cerrar-libro');
+        const btnAnterior = document.getElementById('btn-anterior');
+        const btnSiguiente = document.getElementById('btn-siguiente');
+        
+        const btnLibro1 = document.getElementById('abrir-libro-1');
+
+        let libroActual = null;
+        let renderizacion = null;
+
+        // Abrir tu libro local
+        btnLibro1.addEventListener('click', () => {
+            visor.classList.remove('hidden'); 
+            
+            // ACÁ ESTÁ LA MAGIA: Apuntamos a la carpeta que acabás de crear
+            const rutaDelLibro = "./libros/libro1.epub";
+            
+            libroActual = ePub(rutaDelLibro);
+            
+            renderizacion = libroActual.renderTo("area-de-lectura", {
+                width: "100%",
+                height: "100%",
+                spread: "none",
+                manager: "continuous",
+                flow: "paginated"
+            });
+
+            renderizacion.display();
+        });
+
+        btnSiguiente.addEventListener('click', () => {
+            if (renderizacion) renderizacion.next();
+        });
+
+        btnAnterior.addEventListener('click', () => {
+            if (renderizacion) renderizacion.prev();
+        });
+
+        btnCerrar.addEventListener('click', () => {
+            visor.classList.add('hidden');
+            if (libroActual) {
+                libroActual.destroy();
+                document.getElementById('area-de-lectura').innerHTML = '';
+            }
+        });
+    </script>
+</body>
+</html>
